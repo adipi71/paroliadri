@@ -1,7 +1,8 @@
 // paroliadri - pagina iniziale: prima il nome, poi nuova partita o partita esistente
 var API = '/cgi-bin/paroliadri/update-status.pl';
 var USER_RE = /^[A-Za-z0-9_-]{1,20}$/;
-var MATCH_RE = /^\d{8}_\d{6}_[0-9a-f]{4}$/;
+// codice breve (KX4P) o vecchio formato delle partite gia' create
+var MATCH_RE = /^([A-HJKMNP-Z2-9]{4}|\d{8}_\d{6}_[0-9a-f]{4})$/;
 var COOKIE_DAYS = 30;
 
 $(function () {
@@ -50,10 +51,11 @@ function show() {
 
 // Accetta il codice o il link della partita (...paroliadri.html?m=<codice>)
 function parseCode(s) {
-	s = String(s || '').trim();
+	s = String(s || '');
 	var mm = s.match(/[?&]m=([^&#]+)/);
 	if (mm) { s = decodeURIComponent(mm[1]); }
-	return s.toLowerCase();
+	s = s.replace(/\s+/g, '');
+	return s.indexOf('_') >= 0 ? s.toLowerCase() : s.toUpperCase();
 }
 
 function join(raw) {

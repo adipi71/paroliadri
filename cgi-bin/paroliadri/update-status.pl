@@ -1,6 +1,6 @@
 #!/usr/bin/perl
 # API del gioco paroliadri.
-#   GET  action=status   m=<partita> [u=<utente>]
+#   GET  action=status   m=<codice partita> [u=<utente>]
 #   POST action=adduser  m u
 #   POST action=update   m u w=<parola>
 #   POST action=restart  m u
@@ -13,13 +13,13 @@ use FindBin;
 use lib $FindBin::Bin;
 use CGI;
 use Paroliadri qw(
-  valid_match valid_user normalize_word
+  valid_match normalize_match valid_user normalize_word
   with_state reset_board public_status on_board in_dictionary send_json
 );
 
 my $q      = CGI->new;
 my $action = $q->param('action') // '';
-my $m      = $q->param('m');
+my $m      = normalize_match(scalar $q->param('m'));
 my $u      = $q->param('u');
 
 fail('partita non valida') unless valid_match($m);

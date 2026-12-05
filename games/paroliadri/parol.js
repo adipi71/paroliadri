@@ -40,7 +40,8 @@ $(function () {
 	$('#showall').on('click', showall);
 
 	// senza partita o senza nome si passa dalla pagina iniziale
-	game.m = new URLSearchParams(location.search).get('m');
+	game.m = (new URLSearchParams(location.search).get('m') || '').trim();
+	if (game.m.indexOf('_') < 0) { game.m = game.m.toUpperCase(); }
 	if (!game.m) {
 		location.replace('./');
 		return;

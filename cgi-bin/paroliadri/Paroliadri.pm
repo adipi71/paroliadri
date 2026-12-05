@@ -11,7 +11,7 @@ use File::Path qw(make_path);
 use Exporter 'import';
 
 our @EXPORT_OK = qw(
-  valid_match valid_user normalize_word
+  valid_match normalize_match valid_user normalize_word
   create_match with_state reset_board public_status
   on_board in_dictionary send_json user_cookie
 );
@@ -23,6 +23,10 @@ our $STATUS_DIR = "$ENV{DOCUMENT_ROOT}/games/paroliadri/status";
 our $WORDS_DIR  = "$FindBin::Bin/../words";
 
 my $JSON = JSON->new->utf8->canonical;
+
+# Codici partita: 4 caratteri senza quelli che si confondono (0/O, 1/I/L).
+my @CODE_CHARS = split //, 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+my $CODE_LEN   = 4;
 
 my @CONS = qw(B C D F G H L M N P Q R S T V Z);
 my @VOW  = qw(A E I O U);
@@ -47,9 +51,20 @@ for my $r (1 .. 4) {
 #--------------------------------------------------------------------
 # Validazione input
 #--------------------------------------------------------------------
+# Codice breve (es. KX4P) o, per le partite create prima, il vecchio
+# formato data_ora_hex (es. 20261206_153000_a3f9).
 sub valid_match {
   my ($m) = @_;
-  return defined $m && $m =~ /\A\d{8}_\d{6}_[0-9a-f]{4}\z/;
+  return defined $m
+    && ($m =~ /\A[A-HJKMNP-Z2-9]{$CODE_LEN}\z/ || $m =~ /\A\d{8}_\d{6}_[0-9a-f]{4}\z/);
+}
+
+# Codice scritto a mano: spazi tolti, codici brevi in maiuscolo.
+sub normalize_match {
+  my ($m) = @_;
+  return undef unless defined $m;
+  $m =~ s/\s+//g;
+  return $m =~ /_/ ? lc $m : uc $m;
 }
 
 sub valid_user {
@@ -68,9 +83,7 @@ sub normalize_word {
 # Partita
 #--------------------------------------------------------------------
 sub _new_match_id {
-  my @t = localtime;
-  return sprintf("%04d%02d%02d_%02d%02d%02d_%04x",
-    $t[5] + 1900, $t[4] + 1, $t[3], $t[2], $t[1], $t[0], int(rand(65536)));
+  return join '', map { $CODE_CHARS[rand @CODE_CHARS] } 1 .. $CODE_LEN;
 }
 
 sub _random_letters {
@@ -92,11 +105,12 @@ sub reset_board {
 # Crea una partita; se $user e' dato, e' gia' iscritto.
 sub create_match {
   my ($user) = @_;
-  for (1 .. 10) {
+  make_path($STATUS_DIR) unless -d $STATUS_DIR;
+  for (1 .. 50) {
     my $m   = _new_match_id();
     my $dir = "$STATUS_DIR/$m";
-    next if -e $dir;
-    make_path($dir);
+    # mkdir fallisce se la cartella esiste: due richieste non avranno lo stesso codice
+    mkdir($dir) or next;
     my $state = { m => $m, players => {} };
     $state->{players}{$user} = [] if defined $user;
     reset_board($state);

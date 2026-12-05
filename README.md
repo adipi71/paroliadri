@@ -153,7 +153,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/jq/jquery/jquery.
 Per giocare, aprire `http://<server>:8080/` nel browser: si inserisce il proprio
 nome e poi si crea una nuova partita o si entra in una esistente con il suo
 codice. Agli altri giocatori si può dare il codice oppure il link della pagina
-(`...paroliadri.html?m=<partita>`): chi non ha ancora un nome lo inserisce e
+(`...paroliadri.html?m=<codice>`): chi non ha ancora un nome lo inserisce e
 viene iscritto alla partita.
 
 ### Aggiornamento
@@ -166,7 +166,9 @@ Le partite in `games/paroliadri/status/` e il dizionario estratto non sono sotto
 git, quindi un aggiornamento non li tocca. Se cambia `apache/paroliadri.conf`,
 va ricopiato in `/etc/apache2/sites-available/` e Apache va ricaricato.
 
-Le partite vecchie si possono cancellare quando si vuole:
+Le partite hanno un codice di 4 caratteri (es. `KX4P`, circa 920.000
+combinazioni) e ogni partita è una cartella in `status/`: cancellare ogni tanto
+quelle vecchie libera spazio e codici. Si possono cancellare quando si vuole:
 
 ```sh
 sudo find /var/www/paroliadri/games/paroliadri/status -mindepth 1 -maxdepth 1 \
