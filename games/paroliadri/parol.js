@@ -144,7 +144,7 @@ function tickClock() {
 //------------------------------------------ azioni
 
 function adduser() {
-	var user = $.trim($('#user').val());
+	var user = String($('#user').val()).trim();
 	if (!/^[A-Za-z0-9_-]{1,20}$/.test(user)) {
 		setError('nome: 1-20 caratteri tra lettere, cifre, _ e -');
 		return;
