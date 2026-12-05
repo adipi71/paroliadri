@@ -15,7 +15,7 @@
 	h2 { margin: 0.6em 0 0.2em; font-size: 1em; }
 	input { font-size: 1em; width: 10em; }
 	button { font-size: 1em; background-color: cyan; }
-	a.link { font-size: 0.7em; color: black; }
+	#change { font-size: 0.6em; vertical-align: middle; }
 	#errore { color: white; background-color: black; min-height: 1.2em; padding: 0 0.2em; visibility: hidden; }
 	.hint { font-size: 0.6em; }
 	#step-name, #step-game { display: none; }
@@ -36,7 +36,7 @@
 
 	<!-- Passo 2: nuova partita o partita esistente -->
 	<div id="step-game">
-		<div>Ciao <b id="who"></b> <a href="#" id="change" class="link">(non sei tu?)</a></div>
+		<div>Ciao <b id="who"></b> <button type="button" id="change">esci</button></div>
 
 		<h2>Nuova partita</h2>
 		<form method="post" action="/cgi-bin/paroliadri/startgame.pl">

@@ -38,6 +38,7 @@ $(function () {
 	buildBoard();
 	$('#restart').on('click', restart);
 	$('#showall').on('click', showall);
+	$('#logout').on('click', logout);
 
 	// senza partita o senza nome si passa dalla pagina iniziale
 	game.m = (new URLSearchParams(location.search).get('m') || '').trim();
@@ -58,6 +59,14 @@ $(function () {
 	setInterval(tickClock, 1000);
 	poll();
 });
+
+// Esce come utente: dimentica il nome (cookie) e torna alla pagina iniziale.
+// Il giocatore resta nella partita: rientrando con lo stesso nome ritrova il punteggio.
+function logout() {
+	clearTimeout(game.pollTimer);
+	document.cookie = 'user=; path=/games/; SameSite=Lax; max-age=0';
+	location.href = './';
+}
 
 function getCookie(name) {
 	var parts = ('; ' + document.cookie).split('; ' + name + '=');
