@@ -4,67 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>paroliadri</title>
+<link rel="stylesheet" href="style.css">
 
 <script src="/jq/jquery/jquery.min.js"></script>
 <script src="parol.js"></script>
-<link href="/jq/jquery-ui.css" rel="stylesheet">
-
-<style>
-	body { background-color: gray; font-family: arial; font-size: 2em; }
-	div.contenitore { width: 22em; min-height: 20em; float: left; background-color: #f58400; margin: 0.1em; padding: 0.3em; }
-	div.orange { background-color: #f58400; }
-	div.ok-green { background-color: green; }
-	div.no-black { background-color: black; }
-	span.spanuser { font-size: 1.3em; }
-	textarea { font-size: 1em; width: 100%; }
-	button { font-size: 1em; background-color: cyan; }
-	#word { min-height: 1.2em; font-size: 1.5em; }
-	#errore { color: white; min-height: 1.2em; }
-
-	input.prl { font-size: 4em; width: 1.1em; height: 1.1em; text-align: center; }
-	input.prl-normal   { background-color: lightgrey; }
-	input.prl-select   { background-color: cyan; }
-	input.prl-possible { background-color: yellow; }
-</style>
 </head>
 
 <body>
-<div>
-	<div id="a" class="contenitore ui-widget-content ui-corner-all" style="text-align: center">
-
-		<table id="board" align="center"></table>
-
-		<div class="orange">
-			<div id="word" class="ui-widget-content ui-corner-all"></div>
-			<div id="errore"></div>
-		</div>
+<header class="topbar">
+	<a href="./" class="logo" aria-label="paroliadri - pagina iniziale" style="text-decoration: none">
+		<span>P</span><span>A</span><span>R</span><span>O</span><span>L</span><span>I</span><span>A</span><span>D</span><span>R</span><span>I</span>
+	</a>
+	<div class="info">
+		<span class="chip" title="clicca per copiare il link da condividere"><small>codice</small> <a class="match" href="#"></a></span>
+		<span class="chip"><small>giocatore</small> <b class="spanuser"></b></span>
+		<span class="chip"><small>tempo</small> <span class="spantime">0:00</span></span>
+		<button type="button" id="logout" class="ghost small">esci</button>
 	</div>
+</header>
 
-	<div class="contenitore ui-widget-content ui-corner-all">
-		<div>codice: <a class="match" href="#"></a></div>
-		<div>user: <span class="spanuser"></span></div>
-		<div>time: <span class="spantime"></span></div>
-		<div>
-			<div>Players Rank</div>
-			<textarea disabled id="rank" rows="8"></textarea>
-		</div>
-		<div>
-			<div>Le tue parole</div>
-			<textarea disabled id="mine" rows="3"></textarea>
-		</div>
-	</div>
+<main class="layout">
+	<section id="a" class="card">
+		<table id="board"></table>
+		<div id="word"></div>
+		<div class="howto">tocca di nuovo l'ultima lettera per inviare la parola</div>
+		<div id="errore" role="status"></div>
+	</section>
 
-	<div style="clear: both;"></div>
-	<div>
-		<button id="restart">RESTART</button>
-		<button id="showall">showall</button>
-		<form method="post" action="/cgi-bin/paroliadri/startgame.pl" style="display: inline">
-			<input type="hidden" name="u" id="newu">
-			<button type="submit">nuova partita</button>
-		</form>
-		<a href="./"><button type="button">altra partita</button></a>
-		<button type="button" id="logout">esci</button>
-	</div>
-</div>
+	<aside class="side">
+		<section class="card">
+			<h2>Classifica</h2>
+			<ol id="rank"></ol>
+		</section>
+		<section class="card">
+			<h2>Le tue parole</h2>
+			<div id="mine"></div>
+		</section>
+	</aside>
+</main>
+
+<nav class="actions">
+	<form method="post" action="/cgi-bin/paroliadri/startgame.pl">
+		<input type="hidden" name="u" id="newu">
+		<button type="submit" class="primary">nuova partita</button>
+	</form>
+	<a href="./" class="btn">altra partita</a>
+	<button type="button" id="restart">ricomincia</button>
+	<button type="button" id="showall" class="danger">termina e mostra tutte</button>
+</nav>
 </body>
 </html>

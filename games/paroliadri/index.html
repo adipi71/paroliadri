@@ -4,55 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>paroliadri</title>
+<link rel="stylesheet" href="style.css">
 
 <script src="/jq/jquery/jquery.min.js"></script>
 <script src="home.js"></script>
-
-<style>
-	body { background-color: gray; font-family: arial; font-size: 2em; }
-	div.box { max-width: 22em; background-color: #f58400; margin: 0.1em auto; padding: 0.5em; }
-	h1 { margin: 0 0 0.3em; font-size: 1.6em; }
-	h2 { margin: 0.6em 0 0.2em; font-size: 1em; }
-	input { font-size: 1em; width: 10em; }
-	button { font-size: 1em; background-color: cyan; }
-	#change { font-size: 0.6em; vertical-align: middle; }
-	#errore { color: white; background-color: black; min-height: 1.2em; padding: 0 0.2em; visibility: hidden; }
-	.hint { font-size: 0.6em; }
-	#step-name, #step-game { display: none; }
-</style>
 </head>
 
 <body>
-<div class="box">
-	<h1>paroliadri</h1>
+<main class="home">
+	<h1 class="logo logo-big" aria-label="paroliadri">
+		<span>P</span><span>A</span><span>R</span><span>O</span><span>L</span><span>I</span><span>A</span><span>D</span><span>R</span><span>I</span>
+	</h1>
+	<p class="tagline">Trova più parole degli altri sulla griglia 4×4</p>
 
-	<!-- Passo 1: chi sei -->
-	<form id="step-name">
-		<label for="user">Come ti chiami?</label><br>
-		<input id="user" type="text" maxlength="20" autocomplete="nickname">
-		<button type="submit">entra</button>
-		<div class="hint">1-20 caratteri tra lettere, cifre, _ e -</div>
-	</form>
-
-	<!-- Passo 2: nuova partita o partita esistente -->
-	<div id="step-game">
-		<div>Ciao <b id="who"></b> <button type="button" id="change">esci</button></div>
-
-		<h2>Nuova partita</h2>
-		<form method="post" action="/cgi-bin/paroliadri/startgame.pl">
-			<input type="hidden" name="u" id="newu">
-			<button type="submit">crea nuova partita</button>
+	<div class="card">
+		<!-- Passo 1: chi sei -->
+		<form id="step-name">
+			<h2><label for="user">Come ti chiami?</label></h2>
+			<div class="row">
+				<input id="user" type="text" maxlength="20" autocomplete="nickname" placeholder="il tuo nome">
+				<button type="submit" class="primary">entra</button>
+			</div>
+			<div class="hint">1-20 caratteri tra lettere, cifre, _ e -</div>
 		</form>
 
-		<h2>Partita esistente</h2>
-		<form id="join">
-			<label for="code" class="hint">codice della partita (o il link ricevuto)</label><br>
-			<input id="code" type="text" placeholder="es. KX4P" maxlength="200" autocomplete="off" autocapitalize="characters">
-			<button type="submit">partecipa</button>
-		</form>
+		<!-- Passo 2: nuova partita o partita esistente -->
+		<div id="step-game">
+			<div class="greet">
+				<span>Ciao <b id="who"></b>!</span>
+				<button type="button" id="change" class="small">esci</button>
+			</div>
+
+			<div class="option">
+				<h2>Nuova partita</h2>
+				<form method="post" action="/cgi-bin/paroliadri/startgame.pl">
+					<input type="hidden" name="u" id="newu">
+					<button type="submit" class="primary">crea nuova partita</button>
+				</form>
+			</div>
+
+			<div class="option">
+				<h2><label for="code">Partita esistente</label></h2>
+				<form id="join" class="row">
+					<input id="code" type="text" placeholder="codice, es. KX4P" maxlength="200" autocomplete="off" autocapitalize="characters">
+					<button type="submit">partecipa</button>
+				</form>
+				<div class="hint">Scrivi il codice che ti hanno dato, oppure incolla il link della partita.</div>
+			</div>
+		</div>
+
+		<div id="errore" role="alert"></div>
 	</div>
-
-	<div id="errore"></div>
-</div>
+</main>
 </body>
 </html>

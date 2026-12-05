@@ -39,6 +39,7 @@ $(function () {
 	$('#restart').on('click', restart);
 	$('#showall').on('click', showall);
 	$('#logout').on('click', logout);
+	$('.match').on('click', copyLink);
 
 	// senza partita o senza nome si passa dalla pagina iniziale
 	game.m = (new URLSearchParams(location.search).get('m') || '').trim();
@@ -66,6 +67,33 @@ function logout() {
 	clearTimeout(game.pollTimer);
 	document.cookie = 'user=; path=/games/; SameSite=Lax; max-age=0';
 	location.href = './';
+}
+
+// Click sul codice: copia il link da mandare agli altri giocatori.
+// navigator.clipboard esiste solo in https (o localhost): altrimenti execCommand.
+function copyLink(e) {
+	e.preventDefault();
+	var url = location.href;
+	var done = function () { setOK('link copiato: mandalo agli altri giocatori'); };
+	if (navigator.clipboard && window.isSecureContext) {
+		navigator.clipboard.writeText(url).then(done, function () { fallbackCopy(url, done); });
+	} else {
+		fallbackCopy(url, done);
+	}
+}
+
+function fallbackCopy(text, done) {
+	var $t = $('<textarea readonly>').val(text).css({ position: 'fixed', top: 0, left: 0, opacity: 0 })
+		.appendTo('body');
+	$t[0].select();
+	var ok = false;
+	try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+	$t.remove();
+	if (ok) {
+		done();
+	} else {
+		window.prompt('Copia il link della partita:', text);
+	}
 }
 
 function getCookie(name) {
@@ -124,7 +152,8 @@ function applyStatus(h) {
 
 	var wasOver = game.gameover;
 	game.gameover = !!h.gameover;
-	if (game.gameover && !wasOver) { setError('GAME OVER!!'); }
+	if (game.gameover && !wasOver) { setError('partita finita'); }
+	$('body').toggleClass('is-over', game.gameover);
 
 	game.registered = h.rank.hasOwnProperty(game.user);
 	// aperta da un link condiviso: iscrizione automatica (una sola volta)
@@ -134,27 +163,34 @@ function applyStatus(h) {
 	}
 
 	renderRank(h);
-	$('#mine').val(h.mine.join(', '));
+	$('#mine').empty().append(h.mine.map(function (w) { return $('<span>').text(w); }));
 	tickClock();
 }
 
 function renderRank(h) {
 	var names = Object.keys(h.rank).sort(function (a, b) { return h.rank[b] - h.rank[a]; });
-	var lines = names.map(function (n) {
-		var line = n + ': ' + h.rank[n];
+	var items = names.map(function (n) {
+		var $li = $('<li>').toggleClass('me', n === game.user).append(
+			$('<span class="name">').text(n),
+			$('<span class="score">').text(h.rank[n])
+		);
+		// a partita finita: tutte le parole e il totale delle lettere
 		var words = h.words[n];
 		if (words && words.length) {
-			line += '(' + words.join('').length + ')  ' + words.join(',');
+			$li.append($('<span class="words">').text(
+				words.join(', ') + '  (' + words.join('').length + ' lettere)'));
 		}
-		return line;
+		return $li;
 	});
-	$('#rank').val(lines.join('\n'));
+	$('#rank').empty().append(items);
 }
 
 function tickClock() {
-	if (game.startT === null || game.gameover) { return; }
-	var s = Math.floor((Date.now() - game.clockOffset - game.startT) / 1000);
-	$('.spantime').text(s);
+	if (game.gameover) { $('.spantime').text('finita'); return; }
+	if (game.startT === null) { return; }
+	var s = Math.max(0, Math.floor((Date.now() - game.clockOffset - game.startT) / 1000));
+	var sec = s % 60;
+	$('.spantime').text(Math.floor(s / 60) + ':' + (sec < 10 ? '0' : '') + sec);
 }
 
 //------------------------------------------ azioni
@@ -185,7 +221,7 @@ function buildBoard() {
 		var $tr = $('<tr>');
 		for (var c = 1; c <= 4; c++) {
 			$('<td>').append(
-				$('<input type="button" class="prl prl-normal ui-corner-all">')
+				$('<input type="button" class="prl prl-normal">')
 					.attr('id', '' + r + c).val(' ')
 			).appendTo($tr);
 		}
@@ -258,11 +294,7 @@ function setOK(s) {
 function clearFeedbackLater() {
 	clearTimeout(feedbackTimer);
 	feedbackTimer = setTimeout(function () {
-		if (game.gameover) {
-			$('#errore').text('GAME OVER!!');
-			return;
-		}
-		$('#errore').text('');
 		$('#a').removeClass('ok-green no-black');
+		$('#errore').text(game.gameover ? 'partita finita' : '');
 	}, 2000);
 }
