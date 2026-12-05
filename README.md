@@ -18,6 +18,7 @@ cgi-bin/
     startgame.pl         crea una partita e reindirizza al gioco
     update-status.pl     API del gioco
   words.tgz              dizionario (da estrarre in cgi-bin/words)
+  JSON-2.90/             modulo Perl JSON (pure-Perl)
 games/
   paroliadri/
     paroliadri.html      pagina di gioco
@@ -32,8 +33,9 @@ games/
    ```sh
    cd cgi-bin && tar xzf words.tgz    # crea cgi-bin/words/
    ```
-3. Dipendenze Perl: `CGI` e `JSON`. Se `JSON` non è installato a livello di
-   sistema, viene cercato anche in `cgi-bin/JSON-2.90/lib`.
+3. Dipendenze Perl: `CGI` e `JSON`. `JSON` è incluso in `cgi-bin/JSON-2.90`
+   (libreria pure-Perl, licenza Perl: Artistic/GPL) e ha la precedenza su un
+   eventuale modulo JSON di sistema.
 4. La cartella `games/paroliadri/status/` deve essere scrivibile dall'utente
    del web server.
 5. Il file `games/paroliadri/status/.htaccess` impedisce di leggere lo stato
