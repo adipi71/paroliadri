@@ -50,7 +50,14 @@ installazione:
 ## Installazione su un server Apache (Debian/Ubuntu)
 
 I comandi seguenti installano il gioco come **sito dedicato** sulla porta 8080,
-in `/var/www/paroliadri`. Per aggiungerlo a un sito che esiste già, vedi
+in `/var/www/paroliadri`. Lo script [`install.sh`](install.sh) esegue tutti
+questi passi, compresa la verifica finale:
+
+```sh
+sudo ./install.sh                       # oppure: --dir DIR --port PORTA --update
+```
+
+Per aggiungerlo a un sito che esiste già, vedi
 [Installazione in un sito esistente](#installazione-in-un-sito-esistente).
 
 ### 1. Pacchetti
