@@ -1,0 +1,8 @@
+# Stato delle partite: accessibile solo tramite /cgi-bin/paroliadri/update-status.pl
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

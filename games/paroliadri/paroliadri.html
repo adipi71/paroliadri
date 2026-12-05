@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paroliadri</title>
+
+<script src="/jq/jquery/jquery.min.js"></script>
+<script src="parol.js"></script>
+<link href="/jq/jquery-ui.css" rel="stylesheet">
+
+<style>
+	body { background-color: gray; font-family: arial; font-size: 2em; }
+	div.contenitore { width: 22em; min-height: 20em; float: left; background-color: #f58400; margin: 0.1em; padding: 0.3em; }
+	div.adduser { background-color: #f58400; margin: 0.1em; padding: 0.3em; display: none; }
+	div.orange { background-color: #f58400; }
+	div.ok-green { background-color: green; }
+	div.no-black { background-color: black; }
+	input.user { font-size: 1em; width: 8em; }
+	span.spanuser { font-size: 1.3em; }
+	textarea { font-size: 1em; width: 100%; }
+	button { font-size: 1em; background-color: cyan; }
+	#word { min-height: 1.2em; font-size: 1.5em; }
+	#errore { color: white; min-height: 1.2em; }
+
+	input.prl { font-size: 4em; width: 1.1em; height: 1.1em; text-align: center; }
+	input.prl-normal   { background-color: lightgrey; }
+	input.prl-select   { background-color: cyan; }
+	input.prl-possible { background-color: yellow; }
+</style>
+</head>
+
+<body>
+<div>
+	<div id="a" class="contenitore ui-widget-content ui-corner-all" style="text-align: center">
+
+		<div class="adduser ui-widget-content ui-corner-all" id="divuser">
+			<label for="user">Write name</label>
+			<input id="user" class="user ui-corner-all" type="text" maxlength="20" value="">
+			<button id="adduser" class="ui-corner-all">add</button>
+		</div>
+
+		<table id="board" align="center"></table>
+
+		<div class="orange">
+			<div id="word" class="ui-widget-content ui-corner-all"></div>
+			<div id="errore"></div>
+		</div>
+	</div>
+
+	<div class="contenitore ui-widget-content ui-corner-all">
+		<div>match: <a class="match" href="#"></a></div>
+		<div>user: <span class="spanuser"></span></div>
+		<div>time: <span class="spantime"></span></div>
+		<div>
+			<div>Players Rank</div>
+			<textarea disabled id="rank" rows="8"></textarea>
+		</div>
+		<div>
+			<div>Le tue parole</div>
+			<textarea disabled id="mine" rows="3"></textarea>
+		</div>
+	</div>
+
+	<div style="clear: both;"></div>
+	<div>
+		<button id="restart">RESTART</button>
+		<button id="showall">showall</button>
+		<a href="/cgi-bin/paroliadri/startgame.pl"><button>nuova partita</button></a>
+	</div>
+</div>
+</body>
+</html>
