@@ -7,6 +7,8 @@ var game = {
 	user: null,
 	letters: '',        // lettere della griglia, per rilevare un restart
 	gameover: false,
+	registered: false,  // l'utente e' iscritto a questa partita
+	joinTried: false,
 	startT: null,       // inizio partita (ms, orologio server)
 	clockOffset: 0,     // Date.now() - ora server
 	pollTimer: null,
@@ -34,23 +36,23 @@ var ADJ = {};
 
 $(function () {
 	buildBoard();
-	$('#adduser').on('click', adduser);
-	$('#user').on('keydown', function (e) { if (e.key === 'Enter') { adduser(); } });
 	$('#restart').on('click', restart);
 	$('#showall').on('click', showall);
 
+	// senza partita o senza nome si passa dalla pagina iniziale
 	game.m = new URLSearchParams(location.search).get('m');
 	if (!game.m) {
-		setError('Partita non specificata: crea una nuova partita');
+		location.replace('./');
+		return;
+	}
+	game.user = getCookie('user');
+	if (!game.user) {
+		location.replace('./?m=' + encodeURIComponent(game.m));
 		return;
 	}
 	$('.match').text(game.m).attr('href', location.href);
-
-	var u = getCookie('user');
-	if (u) {
-		game.user = u;
-		$('.spanuser').text(u);
-	}
+	$('.spanuser').text(game.user);
+	$('#newu').val(game.user);
 
 	setInterval(tickClock, 1000);
 	poll();
@@ -114,8 +116,12 @@ function applyStatus(h) {
 	game.gameover = !!h.gameover;
 	if (game.gameover && !wasOver) { setError('GAME OVER!!'); }
 
-	var registered = game.user && h.rank.hasOwnProperty(game.user);
-	$('#divuser').toggle(!registered);
+	game.registered = h.rank.hasOwnProperty(game.user);
+	// aperta da un link condiviso: iscrizione automatica (una sola volta)
+	if (!game.registered && !game.gameover && !game.joinTried) {
+		game.joinTried = true;
+		post('adduser', {});
+	}
 
 	renderRank(h);
 	$('#mine').val(h.mine.join(', '));
@@ -142,18 +148,6 @@ function tickClock() {
 }
 
 //------------------------------------------ azioni
-
-function adduser() {
-	var user = String($('#user').val()).trim();
-	if (!/^[A-Za-z0-9_-]{1,20}$/.test(user)) {
-		setError('nome: 1-20 caratteri tra lettere, cifre, _ e -');
-		return;
-	}
-	game.user = user;
-	post('adduser', {}, function () {
-		$('.spanuser').text(user);
-	});
-}
 
 function addword(word) {
 	if (word.length < 3) {
@@ -195,8 +189,8 @@ function clickCell($e) {
 		setError('GAME OVER!!');
 		return;
 	}
-	if (!game.user || !$('#divuser').is(':hidden')) {
-		setError('inserisci prima il tuo nome');
+	if (!game.registered) {
+		setError('non sei iscritto a questa partita');
 		return;
 	}
 	if ($e.hasClass('prl-select')) {

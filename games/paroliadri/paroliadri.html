@@ -12,11 +12,9 @@
 <style>
 	body { background-color: gray; font-family: arial; font-size: 2em; }
 	div.contenitore { width: 22em; min-height: 20em; float: left; background-color: #f58400; margin: 0.1em; padding: 0.3em; }
-	div.adduser { background-color: #f58400; margin: 0.1em; padding: 0.3em; display: none; }
 	div.orange { background-color: #f58400; }
 	div.ok-green { background-color: green; }
 	div.no-black { background-color: black; }
-	input.user { font-size: 1em; width: 8em; }
 	span.spanuser { font-size: 1.3em; }
 	textarea { font-size: 1em; width: 100%; }
 	button { font-size: 1em; background-color: cyan; }
@@ -33,12 +31,6 @@
 <body>
 <div>
 	<div id="a" class="contenitore ui-widget-content ui-corner-all" style="text-align: center">
-
-		<div class="adduser ui-widget-content ui-corner-all" id="divuser">
-			<label for="user">Write name</label>
-			<input id="user" class="user ui-corner-all" type="text" maxlength="20" value="">
-			<button id="adduser" class="ui-corner-all">add</button>
-		</div>
 
 		<table id="board" align="center"></table>
 
@@ -66,7 +58,11 @@
 	<div>
 		<button id="restart">RESTART</button>
 		<button id="showall">showall</button>
-		<a href="/cgi-bin/paroliadri/startgame.pl"><button>nuova partita</button></a>
+		<form method="post" action="/cgi-bin/paroliadri/startgame.pl" style="display: inline">
+			<input type="hidden" name="u" id="newu">
+			<button type="submit">nuova partita</button>
+		</form>
+		<a href="./"><button type="button">altra partita</button></a>
 	</div>
 </div>
 </body>

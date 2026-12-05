@@ -13,7 +13,7 @@ use Exporter 'import';
 our @EXPORT_OK = qw(
   valid_match valid_user normalize_word
   create_match with_state reset_board public_status
-  on_board in_dictionary send_json
+  on_board in_dictionary send_json user_cookie
 );
 
 # Lo stato vive sotto la document root ma la dir e' protetta da .htaccess:
@@ -89,13 +89,16 @@ sub reset_board {
   $_ = [] for values %{ $s->{players} };
 }
 
+# Crea una partita; se $user e' dato, e' gia' iscritto.
 sub create_match {
+  my ($user) = @_;
   for (1 .. 10) {
     my $m   = _new_match_id();
     my $dir = "$STATUS_DIR/$m";
     next if -e $dir;
     make_path($dir);
     my $state = { m => $m, players => {} };
+    $state->{players}{$user} = [] if defined $user;
     reset_board($state);
     _write_json("$dir/state.json", $state);
     return $m;
@@ -192,13 +195,16 @@ sub _write_json {
   rename($tmp, $file) or die "rename $tmp: $!\n";
 }
 
+# Cookie con il nome del giocatore, letto anche dalle pagine in /games/.
+sub user_cookie {
+  my ($q, $user) = @_;
+  return $q->cookie(-name => 'user', -value => $user, -expires => '+30d', -path => '/games/');
+}
+
 sub send_json {
   my ($q, $data, $user_cookie) = @_;
   my @h = (-type => 'application/json', -charset => 'utf-8', -expires => 'now');
-  if (defined $user_cookie) {
-    push @h, -cookie => $q->cookie(
-      -name => 'user', -value => $user_cookie, -expires => '+1d', -path => '/games/');
-  }
+  push @h, -cookie => user_cookie($q, $user_cookie) if defined $user_cookie;
   print $q->header(@h);
   print $JSON->encode($data);
 }

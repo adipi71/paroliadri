@@ -15,12 +15,13 @@ La struttura rispecchia la document root del sito:
 cgi-bin/
   paroliadri/
     Paroliadri.pm        logica condivisa (stato, validazione, dizionario)
-    startgame.pl         crea una partita e reindirizza al gioco
+    startgame.pl         crea una partita (con il giocatore u) e reindirizza al gioco
     update-status.pl     API del gioco
   words.tgz              dizionario (da estrarre in cgi-bin/words)
   JSON-2.90/             modulo Perl JSON (pure-Perl)
 games/
   paroliadri/
+    index.html, home.js  pagina iniziale: nome, poi nuova partita o codice
     paroliadri.html      pagina di gioco
     parol.js             client
     status/              stato delle partite (non accessibile via web)
@@ -99,7 +100,7 @@ host sulla porta 8080 e svolge questi compiti:
 - esegue come CGI gli script in `cgi-bin/`;
 - serve jQuery da `/usr/share/javascript/jquery` all'indirizzo `/jq/jquery/`;
 - blocca l'accesso diretto a `games/paroliadri/status/` e a `.git`;
-- reindirizza `/` alla creazione di una nuova partita.
+- reindirizza `/` alla pagina iniziale `games/paroliadri/`.
 
 ```sh
 sudo cp /var/www/paroliadri/apache/paroliadri.conf /etc/apache2/sites-available/
@@ -130,11 +131,11 @@ sudo ufw allow 8080/tcp
 ### 5. Verifica
 
 ```sh
-# / deve rispondere con un redirect verso startgame.pl
+# / deve rispondere con un redirect verso la pagina iniziale
 curl -sI http://localhost:8080/ | head -1
 
-# crea una partita e ne ricava l'id
-M=$(curl -s -o /dev/null -w '%{redirect_url}' \
+# crea una partita per il giocatore "prova" e ne ricava l'id
+M=$(curl -s -o /dev/null -w '%{redirect_url}' -d u=prova \
       http://localhost:8080/cgi-bin/paroliadri/startgame.pl | sed 's/.*m=//')
 echo "partita: $M"
 
@@ -149,8 +150,11 @@ curl -s -o /dev/null -w '%{http_code}\n' \
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8080/jq/jquery/jquery.min.js
 ```
 
-Per giocare, aprire `http://<server>:8080/` nel browser e condividere con gli
-altri giocatori il link della pagina (`...paroliadri.html?m=<partita>`).
+Per giocare, aprire `http://<server>:8080/` nel browser: si inserisce il proprio
+nome e poi si crea una nuova partita o si entra in una esistente con il suo
+codice. Agli altri giocatori si può dare il codice oppure il link della pagina
+(`...paroliadri.html?m=<partita>`): chi non ha ancora un nome lo inserisce e
+viene iscritto alla partita.
 
 ### Aggiornamento
 
@@ -219,7 +223,7 @@ Al posto del blocco `<Directory .../status>` si può usare il file `.htaccess`
 già presente nella cartella `status`, se il sito ha `AllowOverride AuthConfig`
 (o `All`).
 
-Si gioca da `http://<server>/cgi-bin/paroliadri/startgame.pl`. Per la verifica
+Si gioca da `http://<server>/games/paroliadri/`. Per la verifica
 valgono i comandi del [passo 5](#5-verifica), togliendo `:8080` e la prima riga.
 
 ## Altre distribuzioni (RHEL, Rocky, Fedora)

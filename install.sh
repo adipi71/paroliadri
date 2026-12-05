@@ -133,10 +133,13 @@ check() {  # descrizione, atteso, ottenuto
 }
 
 sleep 1
-check "/ reindirizza a startgame.pl" 302 \
+check "/ reindirizza alla pagina iniziale" 302 \
     "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/")"
 
-M=$(curl -s -o /dev/null -w '%{redirect_url}' "$BASE/cgi-bin/paroliadri/startgame.pl" | sed -n 's/.*[?&]m=\([^&]*\).*/\1/p')
+check "pagina iniziale" 200 \
+    "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/games/paroliadri/")"
+
+M=$(curl -s -o /dev/null -w '%{redirect_url}' -d u=verifica "$BASE/cgi-bin/paroliadri/startgame.pl" | sed -n 's/.*[?&]m=\([^&]*\).*/\1/p')
 if [ -n "$M" ]; then
     ok "creata la partita di prova $M"
     body=$(curl -s "$BASE/cgi-bin/paroliadri/update-status.pl?action=status&m=$M")

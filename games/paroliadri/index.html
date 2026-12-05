@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>paroliadri</title>
+
+<script src="/jq/jquery/jquery.min.js"></script>
+<script src="home.js"></script>
+
+<style>
+	body { background-color: gray; font-family: arial; font-size: 2em; }
+	div.box { max-width: 22em; background-color: #f58400; margin: 0.1em auto; padding: 0.5em; }
+	h1 { margin: 0 0 0.3em; font-size: 1.6em; }
+	h2 { margin: 0.6em 0 0.2em; font-size: 1em; }
+	input { font-size: 1em; width: 10em; }
+	button { font-size: 1em; background-color: cyan; }
+	a.link { font-size: 0.7em; color: black; }
+	#errore { color: white; background-color: black; min-height: 1.2em; padding: 0 0.2em; visibility: hidden; }
+	.hint { font-size: 0.6em; }
+	#step-name, #step-game { display: none; }
+</style>
+</head>
+
+<body>
+<div class="box">
+	<h1>paroliadri</h1>
+
+	<!-- Passo 1: chi sei -->
+	<form id="step-name">
+		<label for="user">Come ti chiami?</label><br>
+		<input id="user" type="text" maxlength="20" autocomplete="nickname">
+		<button type="submit">entra</button>
+		<div class="hint">1-20 caratteri tra lettere, cifre, _ e -</div>
+	</form>
+
+	<!-- Passo 2: nuova partita o partita esistente -->
+	<div id="step-game">
+		<div>Ciao <b id="who"></b> <a href="#" id="change" class="link">(non sei tu?)</a></div>
+
+		<h2>Nuova partita</h2>
+		<form method="post" action="/cgi-bin/paroliadri/startgame.pl">
+			<input type="hidden" name="u" id="newu">
+			<button type="submit">crea nuova partita</button>
+		</form>
+
+		<h2>Partita esistente</h2>
+		<form id="join">
+			<label for="code" class="hint">codice della partita (o il link ricevuto)</label><br>
+			<input id="code" type="text" placeholder="20261206_153000_a3f9" autocomplete="off">
+			<button type="submit">partecipa</button>
+		</form>
+	</div>
+
+	<div id="errore"></div>
+</div>
+</body>
+</html>
